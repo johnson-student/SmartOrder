@@ -2,3 +2,7 @@ node_modules
 npm-debug.log
 .env
 coverage
+demo-assets/
+
+.env.*
+!.env.example

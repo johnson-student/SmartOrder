@@ -1,6 +1,9 @@
 services:
   mysql:
-    image: mysql:8.0
+    image: smartorder-mysql:local
+    build:
+      context: ./docker/mysql
+    pull_policy: build
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-SmartQR_Root_Local_2026!}"
@@ -22,6 +25,10 @@ services:
       start_period: 10s
 
   backend:
+    env_file:
+      - path: ./backend/.env
+        required: false
+    image: smartorder-api:local
     build:
       context: ./backend
     restart: unless-stopped
@@ -36,13 +43,14 @@ services:
       DB_PASSWORD: "${DB_PASSWORD:-SmartQR_Local_2026!}"
       JWT_SECRET: "${JWT_SECRET:-local_only_change_this_secret_before_deployment_123456}"
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       mysql:
         condition: service_healthy
     command: ["sh", "-c", "npm run db:migrate && exec npm run dev"]
 
   frontend:
+    image: smartorder-web:local
     build:
       context: ./frontend
     restart: unless-stopped
@@ -50,7 +58,7 @@ services:
       VITE_API_URL: http://localhost:3000/api/v1
       VITE_SOCKET_URL: http://localhost:3000
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
     depends_on:
       - backend
 

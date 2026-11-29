@@ -11,3 +11,15 @@ logs/
 
 .DS_Store
 .vscode/
+
+# Personal bank QR used only for the local demo
+backend/demo-assets/
+
+# Previous local SQLite demo database
+data/
+
+# Local demo database, generated secrets and logs
+demo-data/
+
+# Local PayWay connection override
+docker-compose.payway.local.yml

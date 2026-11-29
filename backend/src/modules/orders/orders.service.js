@@ -80,6 +80,15 @@ async function updateStatus(actor, orderId, { status, reason }) {
     });
     if (!order) throw notFound('Order not found.', 'ORDER_NOT_FOUND');
 
+    if (
+      status === 'CANCELLED' &&
+      (order.payment_transaction_id || order.payment_status === 'PAID')
+    ) {
+      throw conflict(
+        'An ABA payment has been started for this order. Contact the owner to reconcile or refund it before cancellation.',
+        'PAYMENT_RECONCILIATION_REQUIRED',
+      );
+    }
     if (!canTransition(order.status, status)) {
       throw conflict(
         `An order that is ${order.status} cannot be changed to ${status}.`,

@@ -1,4 +1,8 @@
-require('dotenv').config({ quiet: true });
+const path = require('path');
+
+// Always load backend/.env, even when Node starts from the repository root.
+// Explicit process/container variables retain precedence.
+require('dotenv').config({ path: path.resolve(__dirname, '../../.env'), quiet: true });
 
 const nodeEnv = process.env.NODE_ENV || 'development';
 const isTest = nodeEnv === 'test';

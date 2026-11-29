@@ -147,6 +147,15 @@ export const api = createApi({
       transformResponse: unwrap,
       providesTags: (_r, _e, token) => [{ type: 'Menu', id: token }],
     }),
+    startPayment: b.mutation({
+      query: (token) => ({ url: `/payments/orders/${token}/checkout`, method: 'POST' }),
+      transformResponse: unwrap,
+    }),
+    verifyPayment: b.mutation({
+      query: (token) => ({ url: `/payments/orders/${token}/verify`, method: 'POST' }),
+      transformResponse: unwrap,
+      invalidatesTags: (_r, _e, token) => [{ type: 'Tracked', id: token }],
+    }),
     createOrder: b.mutation({
       query: (body) => ({ url: '/public/orders', method: 'POST', data: body }),
       transformResponse: unwrap,
@@ -184,6 +193,8 @@ export const {
   useUpdateStaffMutation,
   useGetReportSummaryQuery,
   useGetPublicMenuQuery,
+  useStartPaymentMutation,
+  useVerifyPaymentMutation,
   useCreateOrderMutation,
   useGetTrackedOrderQuery,
 } = api;

@@ -1,5 +1,24 @@
 # SmartQR
 
+
+## Settings: backend/.env only
+
+Copy `backend/.env.example` to `backend/.env` once and fill the application and PayWay settings there. Do not create `.env.payway`, `.env.payway.local`, or a PayWay Compose override. Keep actual keys out of `.env.example` and Git.
+
+For Docker, run `docker compose up -d` or double-click `START_DEMO.bat`. Both use `backend/.env` for backend settings. After changing it, run `docker compose up -d --force-recreate backend` (or the launcher) so the backend gets the updated values. Docker's existing internal database host/port settings remain in Compose.
+
+For direct Node startup, run `npm start` inside `backend`; it loads the same `backend/.env`. The frontend's existing optional `.env` contains only browser settings, never bank keys.
+
+
+## Local demo (Windows)
+
+Double-click **START_DEMO.bat**, then open **http://localhost:5173**.
+Log in as **owner@demo.test / Password123!**. Open **Tables & QR codes > View QR**
+to reach the customer menu. Choose counter payment, or ABA PAY / KHQR when configured.
+To stop the services, run `docker compose stop` from the project folder.
+See [payment setup and limitations](docs/PAYMENTS.md) for ABA PayWay configuration.
+
+
 A QR-code ordering system for restaurants. Guests scan the code on their table, browse the menu on
 their phone, and send an order without installing an app or creating an account. Staff see orders
 live and update their status; the guest's phone updates by itself.

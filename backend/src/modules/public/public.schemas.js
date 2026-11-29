@@ -17,6 +17,7 @@ const line = z.object({
 const createOrder = z.object({
   qr_token: z.string().min(1).max(100),
   client_request_id: z.string().uuid('client_request_id must be a UUID.'),
+  payment_method: z.enum(['COUNTER', 'ABA_KHQR']).default('COUNTER'),
   customer_note: z.string().trim().max(255).optional(),
   items: z
     .array(line)

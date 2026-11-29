@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { useCreateOrderMutation } from '../../api/apiSlice';
+import { useCreateOrderMutation, useGetPublicMenuQuery } from '../../api/apiSlice';
 import {
   clearCart,
   removeItems,
@@ -19,6 +20,9 @@ import QuantityStepper from '../../components/QuantityStepper';
 export default function CartPage() {
   const { qrToken } = useParams();
   const dispatch = useDispatch();
+  const { data: menu } = useGetPublicMenuQuery(qrToken);
+  const [paymentMethod, setPaymentMethod] = useState('COUNTER');
+  const methods = menu?.payment_methods || [{ id: 'COUNTER', label: 'Pay at the counter' }];
   const navigate = useNavigate();
   const cart = useSelector((s) => s.cart);
   const totalCents = useSelector(selectCartTotalCents);
@@ -48,6 +52,7 @@ export default function CartPage() {
     try {
       const order = await createOrder({
         qr_token: qrToken,
+        payment_method: paymentMethod,
         client_request_id: cart.requestId, // same id on a retry = no duplicate order
         customer_note: cart.note || undefined,
         items: lines.map((l) => ({
@@ -118,6 +123,27 @@ export default function CartPage() {
         onChange={(e) => dispatch(setNote(e.target.value))}
       />
 
+      <fieldset className="mt-4 rounded-lg border border-line bg-white p-4">
+        <legend className="font-bold">Payment method</legend>
+        {methods.map((method) => (
+          <label key={method.id} className="flex min-h-11 items-center gap-3">
+            <input
+              type="radio"
+              name="payment_method"
+              value={method.id}
+              checked={paymentMethod === method.id}
+              onChange={() => setPaymentMethod(method.id)}
+              disabled={isLoading}
+            />
+            {method.label}
+          </label>
+        ))}
+        {paymentMethod === 'ABA_KHQR' && (
+          <p className="text-sm text-ink-soft">
+            Place your order, then pay securely on ABA PayWay.
+          </p>
+        )}
+      </fieldset>
       <div className="mt-4 space-y-3">
         {error && (
           <ErrorBox
@@ -151,7 +177,9 @@ export default function CartPage() {
             Place order
           </Button>
           <p className="mt-1 text-center text-xs text-ink-soft">
-            You pay at the counter. The final price is confirmed by the restaurant’s menu.
+            {paymentMethod === 'COUNTER'
+              ? 'Pay at the counter.'
+              : 'Payment instructions appear after placing your order.'}
           </p>
         </div>
       </div>
