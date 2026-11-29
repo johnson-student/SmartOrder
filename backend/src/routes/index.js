@@ -15,6 +15,7 @@ router.get('/health', async (_req, res) => {
 });
 
 router.use('/auth', require('../modules/auth/auth.routes'));
+router.use('/payments', require('../modules/payments/payments.routes'));
 router.use('/public', require('../modules/public/public.routes'));
 router.use('/orders', require('../modules/orders/orders.routes'));
 router.use('/restaurant', require('../modules/restaurants/restaurants.routes'));

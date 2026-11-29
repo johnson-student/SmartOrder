@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useGetTrackedOrderQuery } from '../../api/apiSlice';
 import useOrderTracking from '../../hooks/useOrderTracking';
 import { errorCode, formatMoney, formatTime } from '../../utils/format';
+import OrderPayment from '../../components/OrderPayment';
 import Spinner from '../../components/Spinner';
 import EmptyState from '../../components/EmptyState';
 import ErrorBox from '../../components/ErrorBox';
@@ -132,7 +133,7 @@ export default function TrackPage() {
           <span>Total</span>
           <span className="num">{money(order.total)}</span>
         </p>
-        <p className="mt-1 text-sm text-ink-soft">Pay at the counter.</p>
+        <OrderPayment key={orderToken} order={order} orderToken={orderToken} />
       </section>
 
       <p className="mt-4 text-sm text-ink-soft" role="status">

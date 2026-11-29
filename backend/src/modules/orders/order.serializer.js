@@ -29,6 +29,7 @@ function serializeOrder(order, { withHistory = false } = {}) {
       : { table_id: order.table_id },
     subtotal: order.subtotal,
     total: order.total,
+    payment: { method: order.payment_method, status: order.payment_status, paid_at: order.paid_at },
     customer_note: order.customer_note,
     created_at: order.created_at,
     updated_at: order.updated_at,

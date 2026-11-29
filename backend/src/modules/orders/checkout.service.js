@@ -15,6 +15,9 @@ const { parseCents, formatCents } = require('../../utils/money');
 const { emitOrderCreated } = require('../../sockets/emitters');
 const { serializeOrder, historyDto } = require('./order.serializer');
 
+const payments = require('../payments/payments.service');
+const { conflict } = require('../../utils/AppError');
+
 const QR_INVALID = () =>
   notFound('This QR code is not valid anymore. Please ask the staff for help.', 'QR_INVALID');
 
@@ -60,6 +63,7 @@ async function getPublicMenu(token) {
   return {
     restaurant: { name: restaurant.name, currency: restaurant.currency },
     table: { table_number: table.table_number },
+    payment_methods: payments.methods(restaurant.restaurant_id, restaurant.currency),
     categories: categories
       .filter((c) => c.items.length > 0)
       .map((c) => ({
@@ -78,7 +82,13 @@ async function getPublicMenu(token) {
 
 // Creates an order. The client only sends item ids + quantities. Everything else is derived here:
 // restaurant and table (from the QR), prices and totals (from the database), numbers (from a counter).
-async function createOrder({ qr_token, client_request_id, customer_note, items }) {
+async function createOrder({
+  qr_token,
+  client_request_id,
+  customer_note,
+  items,
+  payment_method = 'COUNTER',
+}) {
   const { table, restaurant } = await resolveQr(qr_token);
   const restaurantId = restaurant.restaurant_id;
 
@@ -92,6 +102,16 @@ async function createOrder({ qr_token, client_request_id, customer_note, items }
       transaction: t,
     });
     if (existing) return { order: existing, created: false };
+    if (
+      !payments
+        .methods(restaurantId, restaurant.currency)
+        .some((method) => method.id === payment_method)
+    ) {
+      throw conflict(
+        'That payment method is not supported for this restaurant.',
+        'PAYMENT_UNAVAILABLE',
+      );
+    }
 
     // 3. Re-check the table inside the transaction.
     const stillActive = await DiningTable.findOne({
@@ -154,6 +174,7 @@ async function createOrder({ qr_token, client_request_id, customer_note, items }
         public_token: randomToken(16),
         client_request_id,
         status: 'PENDING',
+        payment_method,
         subtotal: formatCents(subtotalCents),
         total: formatCents(subtotalCents), // no tax or fees in the MVP
         customer_note: customer_note || null,
@@ -189,6 +210,7 @@ async function createOrder({ qr_token, client_request_id, customer_note, items }
       public_token: order.public_token,
       status: order.status,
       total: order.total,
+      payment: payments.paymentDto(order),
     },
   };
 }
@@ -223,6 +245,7 @@ async function getTrackedOrder(token) {
       notes,
     })),
     total: full.total,
+    payment: payments.paymentDto(order),
     customer_note: full.customer_note,
     created_at: full.created_at,
     updated_at: full.updated_at,
