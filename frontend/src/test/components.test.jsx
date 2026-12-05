@@ -7,6 +7,7 @@ import RequireAuth from '../features/auth/RequireAuth';
 import StatusBadge from '../components/StatusBadge';
 import QuantityStepper from '../components/QuantityStepper';
 import CartPage from '../pages/customer/CartPage';
+import { LoginPage, RegisterPage } from '../pages/auth';
 
 const authed = (role) => ({
   auth: {
@@ -48,6 +49,27 @@ describe('RequireAuth', () => {
   test('a Manager and an Owner can open a Manager page', () => {
     renderGuard(authed('MANAGER'), 'MANAGER');
     expect(screen.getByText('secret page')).toBeInTheDocument();
+  });
+});
+
+describe('Auth pages', () => {
+  test.each(['/staff/login', '/register'])('%s links back to the landing page', async (path) => {
+    const user = userEvent.setup();
+    const page = path === '/staff/login' ? <LoginPage /> : <RegisterPage />;
+    render(
+      <Provider store={makeStore()}>
+        <MemoryRouter initialEntries={[path]}>
+          <Routes>
+            <Route path="/staff/login" element={page} />
+            <Route path="/register" element={page} />
+            <Route path="/" element={<p>landing page</p>} />
+          </Routes>
+        </MemoryRouter>
+      </Provider>,
+    );
+
+    await user.click(screen.getByRole('link', { name: 'Back to landing page' }));
+    expect(screen.getByText('landing page')).toBeInTheDocument();
   });
 });
 

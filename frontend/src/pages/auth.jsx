@@ -10,6 +10,12 @@ import Field from '../components/Field';
 function Shell({ title, subtitle, children, footer }) {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-10">
+      <Link
+        to="/"
+        className="mb-3 inline-flex min-h-10 w-fit items-center justify-center rounded-md border border-line px-3 text-sm font-semibold text-lagoon-dark transition-colors hover:bg-lagoon-tint"
+      >
+        Back to landing page
+      </Link>
       <Link to="/" className="text-sm font-bold uppercase tracking-widest text-lagoon">
         SmartQR
       </Link>
